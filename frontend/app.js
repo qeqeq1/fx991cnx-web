@@ -1,5 +1,5 @@
 import { CasioEmu } from '../CasioEmuNeo-master/web/js/casioemu-client.js';
-import { skin, keyRects, touchRects, drawSkin, drawSkinOverlay, lcdRaster, rasterEquals } from './skin.js';
+import { skin, keyRects, touchRects, drawSkin, drawSkinOverlay, lcdRaster, rasterEquals, sharpenRaster } from './skin.js';
 import { deviceLayout,canvasResolution } from './layout.js';
 import { createPointerController } from './interaction.js';
 import { resolveView,padWidth,viewStorageKey,VIEW_DEVICE,VIEW_PAD } from './view.js';
@@ -450,6 +450,15 @@ function clearBackdrop(image) {
 	return out;
 }
 
+// 机身素材原始分辨率只有 344x720，高分屏上会被放大两到三倍而发虚。
+// 加载时对机身裁剪区做一次反锐化，结果留在 cover 上，底图缓存重建时直接复用。
+function sharpenCover(target) {
+	const {x,y,width,height}=skin.crop, ctx=target.getContext('2d');
+	const pixels=ctx.getImageData(x,y,width,height);
+	sharpenRaster(pixels.data,width,height);
+	ctx.putImageData(pixels,x,y);
+}
+
 // 机身图 728KB，解码加一次全图洪水填充在手机上不便宜。大按键外观用不到它，
 // 因此改成按需加载：切回写实机身时再补，首屏少一次解码与填充。
 function ensureCover() {
@@ -458,6 +467,7 @@ function ensureCover() {
 		photo.src='./assets/source-cover.png';
 		await photo.decode();
 		cover=clearBackdrop(photo);
+		sharpenCover(cover);
 		deviceBase=true;
 		if(currentView===VIEW_DEVICE) repaint();
 		return cover;

@@ -100,6 +100,55 @@ export function rasterEquals(a,b) {
 	return true;
 }
 
+// 机身原图只有 344x720，铺到高分屏要被放大两到三倍，边缘必然发虚。
+// 对完全不透明的像素做一次亮度反锐化（可分离的 3x3 高斯近似），把边缘对比补回来；
+// 半透明的轮廓边缘不处理，避免在透明底上出现白边。原地修改并返回同一个数组。
+export function sharpenRaster(data,width,height,{amount=.8,threshold=1.5}={}) {
+	if(width<3||height<3) return data;
+	const count=width*height;
+	const lum=new Float32Array(count);
+	for(let i=0;i<count;i++) {
+		const o=i<<2;
+		lum[i]=data[o+3]===255 ? data[o]*.299+data[o+1]*.587+data[o+2]*.114 : NaN;
+	}
+	// 横向 [1,2,1] 加权，再纵向一次；透明像素不参与邻域平均，避免把边缘拉出光晕。
+	const horizontal=new Float32Array(count);
+	for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
+		const i=y*width+x, center=lum[i];
+		if(Number.isNaN(center)) { horizontal[i]=NaN; continue; }
+		let sum=0, weight=0;
+		for(let k=-1;k<=1;k++) {
+			const j=x+k; if(j<0||j>=width) continue;
+			const v=lum[y*width+j]; if(Number.isNaN(v)) continue;
+			const w=k===0?2:1; sum+=v*w; weight+=w;
+		}
+		horizontal[i]=sum/weight;
+	}
+	const blur=new Float32Array(count);
+	for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
+		const i=y*width+x, center=horizontal[i];
+		if(Number.isNaN(center)) { blur[i]=NaN; continue; }
+		let sum=0, weight=0;
+		for(let k=-1;k<=1;k++) {
+			const yy=y+k; if(yy<0||yy>=height) continue;
+			const v=horizontal[yy*width+x]; if(Number.isNaN(v)) continue;
+			const w=k===0?2:1; sum+=v*w; weight+=w;
+		}
+		blur[i]=sum/weight;
+	}
+	for(let i=0;i<count;i++) {
+		const center=lum[i];
+		if(Number.isNaN(center)||Number.isNaN(blur[i])) continue;
+		const delta=(center-blur[i])*amount;
+		if(Math.abs(delta)<threshold) continue;
+		const o=i<<2;
+		data[o]=Math.max(0,Math.min(255,Math.round(data[o]+delta)));
+		data[o+1]=Math.max(0,Math.min(255,Math.round(data[o+1]+delta)));
+		data[o+2]=Math.max(0,Math.min(255,Math.round(data[o+2]+delta)));
+	}
+	return data;
+}
+
 export function drawSkin(context,cover,lcdCanvas=null,{smooth=true}={}) {
 	const c=skin.crop, b=skin.blank;
 	context.imageSmoothingEnabled=true;

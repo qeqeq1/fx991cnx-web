@@ -42,7 +42,7 @@
 | `frontend/tests/render.test.mjs` | 新增 | 覆盖点阵缓冲复用与新旧点阵比较 |
 | `frontend/index.html` | 改动 | 外观切换控件；`interactive-widget=resizes-content`；`format-detection`；首帧底色与机身图预载 |
 | `frontend/app.js` | 改动 | 外观应用与持久化、`embed` 模式、直接量面板高度、机身图按需加载、零尺寸画布保护、按变化重绘与绘制合并 |
-| `frontend/skin.js` | 改动 | `lcdRaster` 增加可选输出缓冲；新增 `rasterEquals` 与 `drawSkinOverlay`（坐标表与合成规则未改） |
+| `frontend/skin.js` | 改动 | `lcdRaster` 增加可选输出缓冲；新增 `rasterEquals`、`drawSkinOverlay` 与 `sharpenRaster`（坐标表与合成规则未改） |
 | `frontend/style.css` | 改动 | 大按键整屏样式、宽扁屏两栏、安全区留白、禁止滚动穿透与双击缩放、字符溢出兜底 |
 | `frontend/guide.js` | 改动 | 指南遮罩打开时同时挡住大按键区，避免遮罩后面误输入 |
 | `frontend/server.mjs` | 改动 | 本地开发服务器白名单补上 `view.js` |
@@ -63,6 +63,8 @@
 - **按需保存**：机内 RAM 只会因按键或复位改变，`persist` 用脏标记跳过空闲期的序列化，并有 3 秒定时器兜底；字节转字符串改为分块进行。
 
 无图形界面的 Chrome 实测（`?embed=1`，写实机身，模拟器运行中）：空闲 2 秒内 `putImageData` 5 次、长任务 0 次、动画帧间隔平均 16.6 毫秒最大 17 毫秒；单次按键额外产生 2 次 `putImageData`，没有超过一帧的长任务。
+
+写实机身清晰度：机身素材原图只有 344x720，铺到高分屏要放大两到三倍，仓库内没有更高分辨率原图。加载时对机身裁剪区的不透明像素做一次亮度反锐化（3x3 高斯近似，强度 0.8，跳过差值小于 1.5 的平坦区域），半透明轮廓不处理以避免白边；结果缓存在 `cover` 上，后续重建底图直接复用。它只补回边缘对比，不会增加原图里不存在的细节。
 
 CPU 侧仍有固定开销：模拟器每个动画帧都要执行一段 WASM 指令，`onFrame` 仍要读 2 KB 显存并重算点阵。低端手机上如果依然掉帧，应先用开发者工具的 Performance 面板确认耗时落在 WASM 执行还是合成阶段，再决定是否降低模拟帧率或减少显示层次（如机身外层的 `drop-shadow`）。
 
