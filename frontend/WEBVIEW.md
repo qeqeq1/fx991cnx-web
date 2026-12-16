@@ -87,11 +87,6 @@ node --test frontend/tests/view.test.mjs frontend/tests/device.test.mjs frontend
 
 人工验收建议覆盖：竖屏与横屏切换、切到写实机身再切回、打开操作指南后按键是否被挡住、长按连续输入、系统字号放大后工具栏与外观切换按钮是否仍完整。
 
-## 尚未部署
+## 部署状态
 
-这批改动只在本地工作区，线上站点仍是旧版本。要生效需要重新构建并上传：
-
-```powershell
-node tools/build-site.mjs
-npx wrangler deploy
-```
+这批改动已推送到 fork `qeqeq1/fx991cnx-web`，上游 `WENGENG-boop/fx991cnx-web` 的线上站点仍是旧版本。构建需要本机准备 `rom.bin` 与 WASM 产物，不能在 EdgeOne Pages 用 Git 自动构建；完整的构建与部署步骤见根目录 [DEPLOY.md](../DEPLOY.md)。

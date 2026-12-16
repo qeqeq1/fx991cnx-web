@@ -4,7 +4,7 @@
 
 线上地址：<https://calculator.weo.asia/>（首页为展示页，计算器在 `/app/`）
 
-> 独立项目，非 Casio 官方产品。**本仓库不包含任何计算器 ROM**（`rom.bin` 已被 `.gitignore` 排除）。请自行获取并放到 `release/fx991cnx/rom.bin`。
+> 独立项目，非 Casio 官方产品。仓库不跟踪计算器 ROM（`rom.bin` 已被 `.gitignore` 排除）。可从本仓库 Releases 页面下载 `rom.bin`，或自行获取并放到 `release/fx991cnx/rom.bin`；构建前还要准备 WASM 产物，详见 [DEPLOY.md](./DEPLOY.md)。
 
 ## 目录
 
@@ -15,6 +15,8 @@
 | `showcase/` | 展示页，部署到 `/`；屏幕动画回放用真实 ROM 录制的显存帧 |
 | `release/fx991cnx/`、`release/fx991cncw/` | 机型定义 `model.lua` 与面板图；ROM 需自备 |
 | `tools/build-site.mjs` | 生成可部署的静态站点 `dist/` |
+| `frontend/WEBVIEW.md` | 嵌入模式、两套外观与渲染开销的改动说明 |
+| `DEPLOY.md` | 构建输入、EdgeOne Pages 部署步骤与常见问题 |
 
 ## 本地运行
 
@@ -34,6 +36,8 @@ npx wrangler deploy                                              # 按 wrangler.
 ```
 
 `wrangler.jsonc` 把 `dist/` 作为静态资源部署到 Worker `fx991cnx-web`，并绑定自定义域名 `calculator.weo.asia`。`dist/` 是纯静态站点，任何支持 `application/wasm` 的静态托管都可以使用。发布带 ROM 的站点前，请自行确认 ROM 与面板素材的传播权限。
+
+EdgeOne Pages 等平台的 Git 自动构建不可用：云端没有 `rom.bin` 与 WASM 产物，构建会在第一步退出。需要在本机准备好这两份输入、构建出 `dist/` 后，再用 `edgeone makers deploy ./dist -n <项目名>` 上传，完整步骤与注意事项见 [DEPLOY.md](./DEPLOY.md)。
 
 ## 测试
 
