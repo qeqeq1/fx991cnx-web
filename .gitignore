@@ -17,5 +17,6 @@ CasioEmuNeo-master/web/test/out/
 CasioEmuNeo-master/web/build/
 CasioEmuNeo-master/web/dist/
 .wrangler/
+.edgeone/
 node_modules/
 *.raw
