@@ -21,7 +21,7 @@ const server = http.createServer(async (request, response) => {
 		let url = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
 		if (url === '/' && !packaged) { response.writeHead(302, { Location:'/frontend/' }); response.end(); return; }
 		if (url.endsWith('/')) url += 'index.html';
-		if (!packaged && !(/^\/frontend\/(index\.html|app\.js|guide\.js|skin\.js|layout\.js|interaction\.js|style\.css|assets\/source-cover\.png)$/.test(url)
+		if (!packaged && !(/^\/frontend\/(index\.html|app\.js|view\.js|guide\.js|skin\.js|layout\.js|interaction\.js|style\.css|assets\/source-cover\.png)$/.test(url)
 			|| /^\/CasioEmuNeo-master\/web\/(js\/casioemu-client\.js|dist\/casioemu_web\.(js|wasm))$/.test(url)
 			|| /^\/release\/fx991cnx\/(model\.lua|rom\.bin|interface\.png)$/.test(url))) {
 			response.writeHead(404); response.end('Not found'); return;

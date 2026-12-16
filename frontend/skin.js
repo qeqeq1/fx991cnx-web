@@ -46,11 +46,13 @@ export function corePointForPhoto(buttons,x,y) {
 
 // Recover the live raster's ink opacity. Preserve the ROM's contrast and
 // dim-screen mode while removing the old grey faceplate's background tint.
-export function lcdRaster(frame,contrast,mode,memory=null) {
+// `out` 允许逐帧复用同一块缓冲，避免每帧新建 56KB 触发垃圾回收。
+export function lcdRaster(frame,contrast,mode,memory=null,out=null) {
 	let off = Math.max(0,(contrast-8)*7) & 255;
 	if (mode===6) off=20;
 	const offGreen = Math.floor((46*off + 227*(255-off))/255);
-	const data = new Uint8ClampedArray(skin.lcd.sourceWidth*skin.lcd.sourceHeight*4);
+	const size = skin.lcd.sourceWidth*skin.lcd.sourceHeight*4;
+	const data = out && out.length===size ? out : new Uint8ClampedArray(size);
 	for(let y=0; y<skin.lcd.sourceHeight; ++y) for(let x=0; x<skin.lcd.sourceWidth; ++x) {
 		const src=((skin.lcd.sourceY+y)*frame.width+skin.lcd.sourceX+x)*4;
 		const dest=(y*skin.lcd.sourceWidth+x)*4;
@@ -86,6 +88,18 @@ export function lcdRaster(frame,contrast,mode,memory=null) {
 	return data;
 }
 
+// 比较两帧点阵是否一致。按 32 位字遍历，一帧 56KB 约一万四千次比较，
+// 用来在显示内容没有变化时跳过上传与重绘。
+export function rasterEquals(a,b) {
+	if(a===b) return true;
+	if(a.length!==b.length) return false;
+	const words=a.length>>>2;
+	const left=new Uint32Array(a.buffer,a.byteOffset,words);
+	const right=new Uint32Array(b.buffer,b.byteOffset,words);
+	for(let i=0;i<words;i++) if(left[i]!==right[i]) return false;
+	return true;
+}
+
 export function drawSkin(context,cover,lcdCanvas=null,{smooth=true}={}) {
 	const c=skin.crop, b=skin.blank;
 	context.imageSmoothingEnabled=true;
@@ -106,6 +120,22 @@ export function drawSkin(context,cover,lcdCanvas=null,{smooth=true}={}) {
 		context.imageSmoothingQuality='high';
 		context.drawImage(lcdCanvas,skin.lcd.x,skin.lcd.y,skin.lcd.width,skin.lcd.height);
 	}
+	context.restore();
+}
+
+// 机身底图已经画好并缓存后，每次只把液晶按同一圆角窗口叠画上去。
+// 组合顺序与 drawSkin 相同（底图在前，裁剪后的液晶在后），像素结果一致；
+// 光标闪烁与每次按键因此不必重跑整张 344x720 的放大图。
+export function drawSkinOverlay(context,lcdCanvas,{smooth=true}={}) {
+	if(!lcdCanvas) return;
+	const b=skin.blank;
+	context.save();
+	context.beginPath();
+	context.roundRect(b.x,b.y,b.width,b.height,b.radius);
+	context.clip();
+	context.imageSmoothingEnabled=smooth;
+	context.imageSmoothingQuality='high';
+	context.drawImage(lcdCanvas,skin.lcd.x,skin.lcd.y,skin.lcd.width,skin.lcd.height);
 	context.restore();
 }
 

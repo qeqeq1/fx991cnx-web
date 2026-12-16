@@ -8,7 +8,7 @@ const out = path.join(root, 'website-dist');
 await mkdir(path.join(out, 'runtime'), { recursive:true });
 await mkdir(path.join(out, 'model'), { recursive:true });
 await mkdir(path.join(out, 'assets'), { recursive:true });
-for (const name of ['index.html','style.css','guide.js','skin.js','layout.js','interaction.js']) await cp(path.join(frontend, name), path.join(out, name));
+for (const name of ['index.html','style.css','view.js','guide.js','skin.js','layout.js','interaction.js']) await cp(path.join(frontend, name), path.join(out, name));
 await cp(path.join(frontend,'assets/source-cover.png'), path.join(out,'assets/source-cover.png'));
 const source = (await readFile(path.join(frontend, 'app.js'), 'utf8'))
 	.replaceAll('../CasioEmuNeo-master/web/js/casioemu-client.js', './runtime/casioemu-client.js')

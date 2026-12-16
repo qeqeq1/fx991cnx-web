@@ -1,6 +1,8 @@
 # FX-991CN X 网页版
 
-当前界面：iPad/宽屏保留左侧完整机身，右侧提供清晰的50个大按键和同步液晶，操作同一份ROM状态。手机/窄分屏默认整屏适配，可用「退出整屏／适应整屏」切换；根据Safari当前可见高度留出底部工具栏，整屏模式不靠滚动显示完整机身。Safari地址栏与状态栏不属于网页的全屏控制。低高度宽屏会压缩功能键排布；指南按需显示。
+当前界面提供两套外观，共用同一个 ROM 内核，切换只改呈现方式，不影响按键坐标与记忆：写实机身保留左侧完整面板，右侧为清晰的 50 个大按键与同步液晶；大按键隐藏机身，整屏只放液晶与原机排布的大按钮，窄屏与横屏更好点。工具条上方的「写实机身／大按键」按钮互斥切换，选择写入 localStorage，也可用 `?view=pad` 或 `?view=device` 直接指定。
+
+手机/窄分屏默认整屏适配，可用「退出整屏／适应整屏」切换；根据Safari当前可见高度留出底部工具栏，整屏模式不靠滚动显示完整机身。Safari地址栏与状态栏不属于网页的全屏控制。低高度宽屏会压缩功能键排布；指南按需显示。
 
 机身保留原约344×720像素图像，放大不会产生新细节；右侧按键为HTML文字界面，液晶使用原始点阵放大，不用照片中的固定屏幕内容。
 
@@ -35,7 +37,7 @@ node frontend/server.mjs
 
 - 鼠标/触控笔即时按下；手指轻点在松开时输入，长按 180ms 后按住，可按原 ROM 连续输入。按键间隙已纳入互不重叠的触摸热区。
 - 手指移动超过 10px 判为滑动，取消尚未提交的输入；浏览器取消触摸、失焦、切换后台、打开工具及改变面板尺寸会松键。长按已经提交的输入不会被回撤。
-- 支持正常页面滚动与浏览器双指缩放，不禁用用户缩放。双指手势不会增加第二个按键输入。[手势处理依据](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action)
+- 支持正常页面滚动；双击缩放由 `touch-action: manipulation` 关闭，双指缩放保留。嵌入 App 时（`?embed=1`）视口被改写为 `maximum-scale=1`，网页视图不再整页缩放，缩放交给 App 或「放大操作」。双指手势不会增加第二个按键输入。[手势处理依据](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action)
 - 电脑键盘：数字、小数点、`+ - * / ( ) ^`；Enter 等于、Backspace 删除、Esc/空格清除、方向键移动。F1/F2 对应 SHIFT/ALPHA，F3/F4 对应菜单/ON，F5–F8 对应 OPTN/CALC/积分/变量 x。
 - SHIFT 与 ALPHA 按照原机方式先按后松，再按目标功能键。
 - 自动记忆保存到本浏览器 localStorage；关闭标签页及切换后台也会保存。内存备份应为本机型的 8192 字节，导入前可先导出备份。
@@ -67,6 +69,20 @@ node frontend/server.mjs --dist --port 5174
 ```
 
 `website-dist/` 是独立静态目录，包含 JS/WASM、面板、机型定义和本地 ROM。普通静态服务器即可运行，WASM 应使用 `application/wasm`。此步骤不上传文件。对外发布前须确认 ROM/面板资源的传播权限，并按 GPL 提供对应模拟器源码和许可。
+
+## 网页视图集成
+
+宿主直接打开线上地址，安装包里不放任何计算器资源：
+
+```
+https://calculator.weo.asia/app/?embed=1
+```
+
+`embed=1` 是给网页视图准备的模式：隐藏返回首页与页脚、默认大按键外观、把视口改成 `maximum-scale=1` 锁定页面缩放，并按 `env(safe-area-inset-*)` 给系统栏留白。`?view=device` 或 `?view=pad` 仍可覆盖外观，页面内的切换按钮也可以。站外链接（官方说明书、操作视频）由宿主在导航回调里拦下来交给系统浏览器，页面内不做整页跳转。
+
+依赖 ES 模块、`:is()` 与 `aspect-ratio`，即 Chromium 88 及以上；iOS 侧为 WKWebView。改完必须重新部署线上站点，宿主才会拿到新行为。断网时页面无法启动，宿主应提供重试入口。
+
+接口细节、外观判定顺序、改动清单与兼容性限制见 [WEBVIEW.md](./WEBVIEW.md)。
 
 
 功能与记忆生命周期复测：`node frontend/tests/browser-lifecycle.mjs <playwright-core/index.mjs> <Chromium.exe>`；矩阵/向量加法画面复测：`node frontend/tests/browser-modes.mjs <playwright-core/index.mjs> <Chromium.exe>`。使用隔离浏览器上下文，输出 `qa-output/full/`，不会修改用户浏览器的记忆。报告区分结果断言和需人工核对的截图，不代表穷尽原机全部数学功能。

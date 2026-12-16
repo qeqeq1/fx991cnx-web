@@ -193,8 +193,7 @@ main.page-layout { display:flex; justify-content:center; align-items:flex-start;
 .pad-key.pressed { background:#cfddf2; border-bottom-width:1px; transform:translateY(1px); }
 .pad-key.guide-target { outline:3px solid #558cff; outline-offset:1px; background:#eaf1fb; }
 .tablet-layout.guide-open #touch-panel { display:none; }
-.tablet-layout.guide-open main.page-layout { align-items:start; }
-.tablet-layout .toolbar { width:100%; max-width:420px; flex-wrap:wrap; }
+.tablet-layout.guide-open main.page-layout { align-items:start; }.tablet-layout .toolbar { width:100%; max-width:420px; flex-wrap:wrap; }
 .tablet-layout #fit-screen { display:none; }
 body.fit-screen { overflow:hidden; height:var(--view-height,100dvh); }
 .fit-screen main.page-layout { min-height:0; height:var(--view-height,100dvh); margin:0 auto; }
@@ -240,14 +239,15 @@ body:not(.tablet-layout).guide-open main.page-layout { display:flex; }
 }
 
 /* Match every key's original faceplate coordinate; do not reorder the controls. */
+/* 键盘内部规则对大按键外观与平板两栏共用：定位一律按原机面板坐标。 */
 .pad-keyboard { width:100%; aspect-ratio:344/432; position:relative; flex:none; }
-.tablet-layout .pad-functions,.tablet-layout .pad-numbers { position:absolute; inset:0; display:block; margin:0; pointer-events:none; }
-.tablet-layout .pad-key { position:absolute; min-height:0; min-width:0; pointer-events:auto; padding:2px; gap:1px; border-radius:7px; font-size:clamp(12px,1.65vw,20px); }
-.tablet-layout .pad-key small { font-size:clamp(6px,.65vw,9px); }
-.tablet-layout .pad-round { border-radius:50%; font-size:clamp(8px,1vw,12px); }
-.tablet-layout .pad-direction { border-radius:8px; font-size:20px; }
-.tablet-layout .pad-digit,.tablet-layout .pad-operator { font-size:clamp(17px,2.4vw,27px); }
-.tablet-layout .pad-clear { font-size:clamp(13px,1.8vw,20px); }
+:is(.tablet-layout,.view-pad) .pad-functions,:is(.tablet-layout,.view-pad) .pad-numbers { position:absolute; inset:0; display:block; margin:0; pointer-events:none; }
+:is(.tablet-layout,.view-pad) .pad-key { position:absolute; min-height:0; min-width:0; pointer-events:auto; padding:2px; gap:1px; border-radius:7px; font-size:clamp(12px,1.65vw,20px); }
+:is(.tablet-layout,.view-pad) .pad-key small { font-size:clamp(6px,.65vw,9px); }
+:is(.tablet-layout,.view-pad) .pad-round { border-radius:50%; font-size:clamp(8px,1vw,12px); }
+:is(.tablet-layout,.view-pad) .pad-direction { border-radius:8px; font-size:20px; }
+:is(.tablet-layout,.view-pad) .pad-digit,:is(.tablet-layout,.view-pad) .pad-operator { font-size:clamp(17px,2.4vw,27px); }
+:is(.tablet-layout,.view-pad) .pad-clear { font-size:clamp(13px,1.8vw,20px); }
 .pad-shift[aria-pressed=true] { background:#f5d984; color:#65480e; border-color:#b69132; box-shadow:0 0 0 3px #f5d98466; }
 .pad-alpha[aria-pressed=true] { background:#f0b8ce; color:#823250; border-color:#b66b87; box-shadow:0 0 0 3px #f0b8ce66; }
 @media (max-height:700px) {
@@ -259,17 +259,17 @@ body:not(.tablet-layout).guide-open main.page-layout { display:flex; }
 	.tablet-layout .pad-keyboard { max-height:calc(var(--view-height,100dvh) - 240px); }
 }
 
-.tablet-layout .pad-keyboard { max-height:none; width:var(--keypad-width,100%); max-width:100%; height:auto; align-self:center; }
+:is(.tablet-layout,.view-pad) .pad-keyboard { max-height:none; width:var(--keypad-width,100%); max-width:100%; height:auto; align-self:center; }
 .calc-key[aria-pressed=true] { outline:2px solid #bd9341; outline-offset:-2px; border-radius:50%; background:#e3c96733; }
 
 .pad-key > span { white-space:nowrap; }
 
 /* Alternate functions stay visible above their original keys at every iPad height. */
-.tablet-layout .pad-key .pad-legends { display:flex; position:absolute; bottom:calc(100% + 3px); left:50%; transform:translateX(-50%); justify-content:center; align-items:center; gap:3px; color:#946d1e; font-size:clamp(7px,.9vw,11px); line-height:1.1; white-space:nowrap; pointer-events:none; }
+:is(.tablet-layout,.view-pad) .pad-key .pad-legends { display:flex; position:absolute; bottom:calc(100% + 3px); left:50%; transform:translateX(-50%); justify-content:center; align-items:center; gap:3px; color:#946d1e; font-size:clamp(7px,.9vw,11px); line-height:1.1; white-space:nowrap; pointer-events:none; }
 .pad-legends .legend-shift { color:#946d1e; }
 .pad-legends .legend-alpha { color:#ad4165; font-weight:600; }
 .pad-legends .legend-mode { color:#346cb0; font-size:.85em; }
-.tablet-layout .pad-key[data-index="36"] .pad-legends { font-size:clamp(6px,.65vw,8px); gap:2px; }
+:is(.tablet-layout,.view-pad) .pad-key[data-index="36"] .pad-legends { font-size:clamp(6px,.65vw,8px); gap:2px; }
 
 /* ===================================================================
    991 / INSTRUMENT theme — matches the showcase site.
@@ -393,3 +393,62 @@ kbd { border:1px solid var(--ink); border-bottom-width:2px; border-radius:4px; b
 .manual-reference,.guide-source a { color:var(--ink); }
 .manual-reference a:hover,.guide-source a:hover { color:var(--signal); }
 .guide-open .guide-close { background:var(--paper-3); }
+
+/* ===================================================================
+   嵌入与手机：页面级手势、两套外观（写实机身 / 大按键）
+   以下只影响呈现与尺寸，按键坐标、ROM 与记忆逻辑保持不变。
+   =================================================================== */
+
+/* 网页视图里由 App 掌控滚动：禁止下拉刷新、橡皮筋与双击缩放。 */
+html { overscroll-behavior:none; touch-action:manipulation; }
+body { overscroll-behavior:none; -webkit-tap-highlight-color:transparent; }
+body.view-pad { overflow:hidden; }
+@media (display-mode:standalone) { body { min-height:100dvh; } }
+
+/* 外观切换：与工具栏同一条描边的胶囊，两个按钮互斥。 */
+.view-switch { display:flex; justify-content:flex-end; width:100%; }
+.view-switch button { min-height:34px; padding:7px 14px; border:1px solid var(--ink); background:transparent; color:var(--ink); font:600 11px/1 var(--sans); letter-spacing:.02em; }
+.view-switch button:first-child { border-radius:999px 0 0 999px; }
+.view-switch button:last-child { border-radius:0 999px 999px 0; border-left:0; }
+.view-switch button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+
+/* 大按键外观：整屏只留液晶与键盘，机身隐藏；上下留出安全区。 */
+body.view-pad main.page-layout { display:flex; flex-direction:column; align-items:stretch; gap:8px; width:100%; max-width:620px; height:var(--view-height,100dvh); min-height:0; margin:0 auto; padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+body.view-pad .calculator-column { order:2; flex:none; width:100%; gap:6px; padding:0; background:transparent; border:0; box-shadow:none; }
+body.view-pad .device-wrap { display:none; }
+body.view-pad .workspace { flex:none; }
+body.view-pad .toolbar { width:100%; max-width:none; margin:0; }
+body.view-pad #zoom { display:none; }
+body.view-pad #touch-panel { order:1; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; padding:10px; overflow:hidden; border:1px solid var(--ink); border-radius:16px; background:var(--paper-3); box-shadow:6px 6px 0 #0e0e0c14; }
+body.view-pad .pad-heading { display:none; }
+body.view-pad .pad-lcd { flex:none; padding:8px; display:flex; align-items:center; justify-content:center; }
+body.view-pad #pad-screen { width:100%; height:auto; }
+body.view-pad .pad-keyboard { margin-top:auto; }
+/* 键盘随屏幕宽度放大，按键字号按比例跟上，避免大键盘配小字。 */
+body.view-pad .pad-key { font-size:clamp(13px,4.4vw,26px); }
+body.view-pad .pad-key small { font-size:clamp(6px,1.6vw,10px); }
+body.view-pad .pad-digit,body.view-pad .pad-operator { font-size:clamp(18px,6vw,34px); }
+body.view-pad .pad-round { font-size:clamp(8px,2.2vw,13px); }
+body.view-pad .pad-clear { font-size:clamp(13px,4vw,24px); }
+
+/* 宽扁屏幕（横屏手机、平板横放、桌面窗口）：液晶移到左列，键盘按高度定宽。
+   判据用宽高比而不是 orientation：桌面窗口横放但很高时竖排更合适。 */
+@media (min-aspect-ratio: 5/4) {
+	body.view-pad main.page-layout { max-width:900px; }
+	body.view-pad #touch-panel { display:grid; grid-template-columns:minmax(0,.46fr) minmax(0,.54fr); align-items:center; column-gap:10px; }
+	body.view-pad .pad-lcd { align-self:center; }
+	body.view-pad .pad-keyboard { margin:0; justify-self:center; }
+}
+@media (pointer:coarse) {
+	.view-switch button { min-height:40px; padding:9px 16px; font-size:12px; }
+}
+
+/* 嵌入 App：不出现返回首页与页脚，安全区由页面自己留。 */
+body.embed .home-link,body.embed .mobile-guide-link,body.embed .page-footer,body.embed .skip-link { display:none !important; }
+
+/* 文字放不下时一律省略，不要顶开相邻控件。
+   语言包、系统字号或用户自定义字体都可能让标签变长，这里统一兜住。 */
+.view-switch button,.toolbar > button,.utilities > summary { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* 键盘标签是绝对定位的窄格，只裁标签本身；.pad-key 不能加 overflow，
+   否则 SHIFT / ALPHA 的小字（画在按键上方）会被一起裁掉。 */
+.pad-key > span { min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; }

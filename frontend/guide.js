@@ -29,12 +29,19 @@ if(typeof document!=='undefined') {
 	const guide=document.getElementById('guide'),toggle=document.getElementById('guide-toggle'),close=document.getElementById('guide-close');
 	function setGuide(open) {
 		guide.hidden=!open;document.body.classList.toggle('guide-open',open);toggle.setAttribute('aria-expanded',String(open));
-		document.getElementById('calculator').inert=open && !document.body.classList.contains('tablet-layout');
+		// 大按键外观下键盘在 calculator 之外，遮罩盖住它时同样要挡住点击，否则会在指南后面误输入。
+		const blocked=open && !document.body.classList.contains('tablet-layout');
+		document.getElementById('calculator').inert=blocked;
+		document.getElementById('touch-panel').inert=blocked;
 		document.dispatchEvent(new Event('guide-visibility'));
 		(open ? close : toggle).focus({preventScroll:true});
 	}
 	toggle.addEventListener('click',()=>setGuide(guide.hidden));close.addEventListener('click',()=>setGuide(false));
-	window.addEventListener('resize',()=>{document.getElementById('calculator').inert=!guide.hidden && !document.body.classList.contains('tablet-layout');});
+	window.addEventListener('resize',()=>{
+		const blocked=!guide.hidden && !document.body.classList.contains('tablet-layout');
+		document.getElementById('calculator').inert=blocked;
+		document.getElementById('touch-panel').inert=blocked;
+	});
 	document.addEventListener('keydown',event=>{
 		if(event.key==='Escape' && !guide.hidden){setGuide(false);event.preventDefault();event.stopImmediatePropagation();}
 	},true);

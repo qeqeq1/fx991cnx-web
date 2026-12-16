@@ -2,12 +2,22 @@
 <html lang="zh-CN">
 <head>
 	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<!-- 缩放策略：普通浏览器保留双指缩放（可访问性），双击缩放由 touch-action 关掉；
+	     嵌入 App 时由 app.js 改写为 maximum-scale=1，网页视图不再随手势整页缩放。
+	     interactive-widget=resizes-content：软键盘弹出时压缩内容而不是整体上移。 -->
+	<meta id="viewport" name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 	<meta name="theme-color" content="#e9e6df">
+	<meta name="format-detection" content="telephone=no,email=no,address=no">
 	<meta name="description" content="FX-991CN X 网页计算器，原机面板、完整按键与本地记忆。">
 	<title>991 — 计算器</title>
 	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23ff4d00'/%3E%3C/svg%3E">
+	<!-- 外链样式表解析完之前先铺底色，避免首帧白闪（与 --paper 一致）。 -->
+	<style>html{background:#e9e6df}</style>
 	<link rel="stylesheet" href="./style.css">
+	<!-- 首屏最大的一块是机身图，提前拉起来，省掉脚本执行后再发请求的那一轮。 -->
+	<link rel="preload" as="image" href="./assets/source-cover.png">
+	<link rel="modulepreload" href="./app.js">
+	<link rel="modulepreload" href="./skin.js">
 </head>
 <body>
 	<div class="app-rules" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -18,6 +28,10 @@
 	</header>
 	<main class="page-layout">
 	<div id="calculator" class="calculator-column">
+		<div class="view-switch" role="group" aria-label="显示外观" hidden>
+			<button id="view-device" type="button" aria-pressed="true">写实机身</button>
+			<button id="view-pad" type="button" aria-pressed="false">大按键</button>
+		</div>
 		<div class="stage-caption"><span>计算器</span><span class="stage-tag">原机 ROM · 本地运行</span></div>
 		<section class="workspace" aria-label="FX-991CN X 计算器">
 			<div class="device-wrap">
